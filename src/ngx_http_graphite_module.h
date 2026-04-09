@@ -40,6 +40,8 @@ typedef struct {
     ngx_uint_t enable;
 
     ngx_str_t host;
+    ngx_str_t use_full_hostname;
+    ngx_str_t hostname_subdomain_delimiter;
     ngx_str_t protocol;
 #ifdef NGX_LOG_LIMIT_ENABLED
     ngx_str_t error_log;

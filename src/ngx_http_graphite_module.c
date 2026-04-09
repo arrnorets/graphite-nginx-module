@@ -61,6 +61,8 @@ typedef struct ngx_http_graphite_context_s {
 
 static char *ngx_http_graphite_config_arg_prefix(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
 static char *ngx_http_graphite_config_arg_host(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
+static char *ngx_http_graphite_config_arg_use_full_hostname(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
+static char *ngx_http_graphite_config_arg_hostname_subdomain_delimiter(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
 static char *ngx_http_graphite_config_arg_server(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
 static char *ngx_http_graphite_config_arg_port(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
 static char *ngx_http_graphite_config_arg_frequency(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value);
@@ -178,6 +180,8 @@ typedef struct ngx_http_graphite_arg_s {
 static const ngx_http_graphite_arg_t ngx_http_graphite_config_args[] = {
     { ngx_string("prefix"), ngx_http_graphite_config_arg_prefix, ngx_null_string },
     { ngx_string("host"), ngx_http_graphite_config_arg_host, ngx_null_string },
+    { ngx_string("use_full_hostname"), ngx_http_graphite_config_arg_use_full_hostname, ngx_string("no") },
+    { ngx_string("hostname_subdomain_delimiter"), ngx_http_graphite_config_arg_hostname_subdomain_delimiter, ngx_string("_") },
     { ngx_string("server"), ngx_http_graphite_config_arg_server, ngx_null_string },
     { ngx_string("port"), ngx_http_graphite_config_arg_port, ngx_string("2003") },
     { ngx_string("frequency"), ngx_http_graphite_config_arg_frequency, ngx_string("60") },
@@ -1199,9 +1203,24 @@ ngx_http_graphite_config(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
         char host[HOST_LEN];
         gethostname(host, HOST_LEN);
         host[HOST_LEN - 1] = '\0';
-        char *dot = strchr(host, '.');
-        if (dot)
-            *dot = '\0';
+
+        if( ngx_strncmp(gmcf->use_full_hostname.data, "yes", 3) == 0 ) {
+            if (gmcf->hostname_subdomain_delimiter.len != 1) {
+                ngx_conf_log_error(NGX_LOG_ERR, cf, 0, "hostname_subdomain_delimiter must contain only 1 ASCII symbol");
+                return NGX_CONF_ERROR;
+            }
+
+            int i;
+            for ( i = 0; i < HOST_LEN ; i++ ) {
+                if ( host[i] == '.' )
+                    host[i] = gmcf->hostname_subdomain_delimiter.data[0];
+            }
+        }
+        else {
+            char *dot = strchr(host, '.');
+            if (dot)
+                *dot = '\0';
+        }
 
         size_t host_size = strlen(host);
 
@@ -1653,6 +1672,20 @@ ngx_http_graphite_config_arg_host(ngx_http_graphite_context_t *context, void *da
 
     ngx_http_graphite_main_conf_t *gmcf = data;
     return ngx_http_graphite_parse_string(context, value, &gmcf->host);
+}
+
+static char *
+ngx_http_graphite_config_arg_use_full_hostname(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value) {
+
+    ngx_http_graphite_main_conf_t *gmcf = data;
+    return ngx_http_graphite_parse_string(context, value, &gmcf->use_full_hostname);
+}
+
+static char *
+ngx_http_graphite_config_arg_hostname_subdomain_delimiter(ngx_http_graphite_context_t *context, void *data, ngx_str_t *value) {
+
+    ngx_http_graphite_main_conf_t *gmcf = data;
+    return ngx_http_graphite_parse_string(context, value, &gmcf->hostname_subdomain_delimiter);
 }
 
 static char *

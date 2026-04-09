@@ -56,21 +56,23 @@ Directives
 
 Specify global settings for a whole server instance.
 
-Param     | Required | Default       | Description
---------- | -------- | ------------- | -----------
-prefix    |          |               | path prefix for all graphs
-host      |          | gethostname() | host name for all graphs
-server    | Yes      |               | carbon-cache server IP address
-protocol  |          | udp           | carbon-cache server protocol (udp or tcp)
-port      |          | 2003          | carbon-cache server port
-frequency |          | 60            | how often send values to Graphite (seconds)
-intervals |          | 1m            | aggregation intervals, time interval list, vertical bar separator (`m` - minutes)
-params    |          | *             | limit metrics list to track, vertical bar separator
-shared    |          | 2m            | shared memory size, increase in case of `too small shared memory` error
-buffer    |          | 64k           | network buffer size, increase in case of `too small buffer size` error
-package   |          | 1400          | maximum UDP packet size
-template  |          |               | template for graph name (default is $prefix.$host.$split.$param_$interval) 
-error\_log|          |               | path suffix for error logs graphs (\*)
+Param                          | Required | Default       | Description
+------------------------------ | -------- | ------------- | -----------
+prefix                         |          |               | path prefix for all graphs
+host                           |          | gethostname() | host name for all graphs
+server                         | Yes      |               | carbon-cache server IP address
+use\_full\_hostname            |          | no            | whether to use a full server's hostname in a metric prefix, using hostname\_subdomain\_delimiter value as a subdomain separator
+hostname\_subdomain\_delimiter |          | _             | a subdomain delimiter to use. Applies only if use\_full\_hostname variable is set to "yes"
+protocol                       |          | udp           | carbon-cache server protocol (udp or tcp)
+port                           |          | 2003          | carbon-cache server port
+frequency                      |          | 60            | how often send values to Graphite (seconds)
+intervals                      |          | 1m            | aggregation intervals, time interval list, vertical bar separator (`m` - minutes)
+params                         |          | *             | limit metrics list to track, vertical bar separator
+shared                         |          | 2m            | shared memory size, increase in case of `too small shared memory` error
+buffer                         |          | 64k           | network buffer size, increase in case of `too small buffer size` error
+package                        |          | 1400          | maximum UDP packet size
+template                       |          |               | template for graph name (default is $prefix.$host.$split.$param_$interval)
+error\_log                     |          |               | path suffix for error logs graphs (\*)
 
 (\*): works only when nginx_error\_log\_limiting\*.patch is applied to the nginx source code
 
